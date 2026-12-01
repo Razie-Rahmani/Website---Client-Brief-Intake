@@ -645,13 +645,20 @@ async function postBrief(text, btn, fb) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ brief: text })
     });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+    const result = await res.json();
+
+    if (!res.ok || result.ok !== true) {
+      throw new Error('Telegram delivery failed');
+    }
 
     fb.textContent = u('sent');
     fb.className = 'ok';
+
   } catch (err) {
     fb.textContent = u('err');
     fb.className = 'er';
+
   } finally {
     btn.disabled = false;
     btn.textContent = prev;
